@@ -1,0 +1,9 @@
+# Local PostgreSQL cluster (build artifact)
+.pgdata/
+
+# psql / build scratch
+*.log
+dashboard/_data.json
+
+# OS
+.DS_Store

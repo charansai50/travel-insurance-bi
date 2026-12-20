@@ -1,0 +1,89 @@
+// ============================================================================
+//  Travel Insurance BI  —  DAX measures for the Power BI model
+//  Paste each block into Power BI (Modeling ▸ New measure). Group them under a
+//  dedicated "_Measures" table for tidiness.
+//
+//  Model assumptions (see POWERBI_GUIDE.md):
+//    fact_policy[sale_date_key]  -> dim_date[date_key]   (active relationship)
+//    fact_claim[claim_date_key]  -> dim_date[date_key]   (via USERELATIONSHIP)
+//    fact_claim[policy_key]      -> fact_policy[policy_key]
+//    *_key dimension relationships as per the star schema
+// ============================================================================
+
+// ---- Premium -----------------------------------------------------------------
+Gross Written Premium = SUM ( fact_policy[gross_premium] )
+
+Net Written Premium = SUM ( fact_policy[net_premium] )
+
+Commission = SUM ( fact_policy[commission] )
+
+Policies Sold = DISTINCTCOUNT ( fact_policy[policy_number] )
+
+Avg Premium =
+DIVIDE ( [Gross Written Premium], [Policies Sold] )
+
+// ---- Claims ------------------------------------------------------------------
+// Claims are counted/summed on the CLAIM date, not the policy sale date, so we
+// activate the claim_date relationship inside the measure.
+Claims Paid =
+CALCULATE (
+    SUM ( fact_claim[paid_amount] ),
+    USERELATIONSHIP ( fact_claim[claim_date_key], dim_date[date_key] )
+)
+
+Claims Incurred =
+CALCULATE (
+    SUM ( fact_claim[claim_amount] ),
+    USERELATIONSHIP ( fact_claim[claim_date_key], dim_date[date_key] )
+)
+
+Claim Count =
+CALCULATE (
+    COUNTROWS ( fact_claim ),
+    USERELATIONSHIP ( fact_claim[claim_date_key], dim_date[date_key] )
+)
+
+// ---- Core KPIs ---------------------------------------------------------------
+// Loss ratio = paid claims in period / gross written premium in period.
+Loss Ratio % =
+DIVIDE ( [Claims Paid], [Gross Written Premium] )
+// Format as Percentage in the measure's formatting options.
+
+Claim Frequency % =
+DIVIDE ( [Claim Count], [Policies Sold] )
+
+Avg Claim Paid =
+DIVIDE ( [Claims Paid], [Claim Count] )
+
+Avg Settlement Days =
+CALCULATE (
+    AVERAGE ( fact_claim[settlement_days] ),
+    USERELATIONSHIP ( fact_claim[claim_date_key], dim_date[date_key] )
+)
+
+// ---- Time intelligence -------------------------------------------------------
+GWP YTD =
+TOTALYTD ( [Gross Written Premium], dim_date[full_date] )
+
+GWP PY =
+CALCULATE ( [Gross Written Premium], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+GWP YoY % =
+DIVIDE ( [Gross Written Premium] - [GWP PY], [GWP PY] )
+
+Loss Ratio PY =
+CALCULATE ( [Loss Ratio %], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+// ---- Conditional-format helper ----------------------------------------------
+// Returns a hex colour for the loss-ratio KPI: green < 50, amber < 75,
+// orange < 100, red >= 100. Use in Format ▸ Conditional formatting ▸ by field value.
+Loss Ratio Colour =
+VAR lr = [Loss Ratio %]
+RETURN
+    SWITCH (
+        TRUE (),
+        lr < 0.50, "#0aac23",
+        lr < 0.75, "#fbb315",
+        lr < 1.00, "#f18a59",
+        "#dc3c3d"
+    )

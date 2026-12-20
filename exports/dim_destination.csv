@@ -1,0 +1,17 @@
+destination_key,country_code,country_name,region,risk_tier
+1,ESP,Spain,Europe,Low
+2,FRA,France,Europe,Low
+3,ITA,Italy,Europe,Low
+4,GRC,Greece,Europe,Low
+5,PRT,Portugal,Europe,Low
+6,USA,United States,North America,Medium
+7,CAN,Canada,North America,Medium
+8,ARE,UAE,Middle East,Medium
+9,THA,Thailand,Asia,Medium
+10,JPN,Japan,Asia,Medium
+11,IDN,Indonesia,Asia,Medium
+12,MEX,Mexico,Latin America,Medium
+13,ZAF,South Africa,Africa,High
+14,NPL,Nepal,Asia,High
+15,PER,Peru,Latin America,High
+16,KEN,Kenya,Africa,High

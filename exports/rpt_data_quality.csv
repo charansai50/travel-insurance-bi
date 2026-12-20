@@ -1,0 +1,12 @@
+check_name,table_name,severity,failed_rows,passed,detail,checked_at
+premium_not_null,staging.policies_raw,WARN,230,f,Raw rows with NULL gross_premium (dropped by transform),2026-12-19 18:48:03.8561-05
+premium_numeric,staging.policies_raw,WARN,163,f,Raw premiums that are not numeric (e.g. N/A),2026-12-19 18:48:03.8561-05
+premium_positive,staging.policies_raw,ERROR,124,f,Raw premiums <= 0,2026-12-19 18:48:03.8561-05
+policy_number_unique,staging.policies_raw,ERROR,15,f,Duplicate policy_number values in source (de-duplicated by transform),2026-12-19 18:48:03.8561-05
+destination_known,staging.policies_raw,WARN,0,t,destination_cc not found in dim_destination,2026-12-19 18:48:03.8561-05
+claim_within_coverage,core.fact_claim,WARN,0,t,claim_date before policy start_date,2026-12-19 18:48:03.8561-05
+policy_load_reconciliation,core.fact_policy,INFO,532,t,60015 raw -> 59483 loaded,2026-12-19 18:48:03.8561-05
+claim_policy_fk,core.fact_claim,INFO,0,t,Claims without a parent policy,2026-12-19 18:48:03.8561-05
+paid_le_incurred,core.fact_claim,ERROR,0,t,paid_amount > claim_amount,2026-12-19 18:48:03.8561-05
+settlement_non_negative,core.fact_claim,ERROR,0,t,reported_date earlier than claim_date,2026-12-19 18:48:03.8561-05
+coverage_period_valid,staging.policies_raw,ERROR,0,t,end_date <= start_date,2026-12-19 18:48:03.8561-05

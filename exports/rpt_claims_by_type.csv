@@ -1,0 +1,6 @@
+claim_type,claim_count,incurred,paid,avg_paid,avg_settlement_days,declined
+Medical,2925,2808841.59,2046440.16,699.64,7.0,196
+Repatriation,523,2664457.31,1769346.08,3383.07,7.1,44
+Trip Cancellation,1233,630110.25,456892.03,370.55,6.8,102
+Baggage,976,214096.76,159153.55,163.07,6.9,82
+Travel Delay,768,89162.12,64275.75,83.69,6.9,58

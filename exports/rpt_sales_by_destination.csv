@@ -1,0 +1,17 @@
+country_name,region,risk_tier,policies_sold,gross_premium,claims,claims_paid,loss_ratio_pct
+United States,North America,Medium,7246,1062048.82,823,516292.94,48.61
+Spain,Europe,Low,7141,750844.63,470,308019.21,41.02
+Thailand,Asia,Medium,4809,698619.06,564,359932.31,51.52
+France,Europe,Low,5925,625868.20,387,308400.40,49.28
+Italy,Europe,Low,5270,551671.57,376,297959.44,54.01
+Canada,North America,Medium,3589,530572.30,447,306200.71,57.71
+Japan,Asia,Medium,3478,508480.97,445,366843.92,72.15
+UAE,Middle East,Medium,2915,425136.58,322,193100.34,45.42
+Mexico,Latin America,Medium,2931,421495.35,364,282117.65,66.93
+Greece,Europe,Low,4071,413319.39,262,160938.60,38.94
+South Africa,Africa,High,1823,400237.75,434,350181.30,87.49
+Nepal,Asia,High,1857,397481.43,425,273322.26,68.76
+Portugal,Europe,Low,3600,376787.33,251,185668.11,49.28
+Indonesia,Asia,Medium,2439,351844.11,317,219822.68,62.48
+Kenya,Africa,High,1203,268881.46,278,170163.84,63.29
+Peru,Latin America,High,1186,253287.39,260,197143.86,77.83

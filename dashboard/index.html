@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Insurance BI Dashboard</title>
+<style>
+  :root{
+    color-scheme: light;
+    --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666;
+    --grid:#e7e7e7; --axis:#c2c2c2; --border:rgba(11,11,11,0.10);
+    --s1:#257de0; --s1-soft:#9dc8f7;
+    --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+    --good-ink:#006c10;
+    --seq-100:#cce3fd;--seq-250:#84b9f3;--seq-400:#338ced;--seq-550:#1b64be;--seq-700:#0e3d7e;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,0.10);
+    --s1:#338ced; --s1-soft:#1b64be;
+    --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+    --good-ink:#53c556;
+    --seq-100:#0e3d7e;--seq-250:#1757ac;--seq-400:#2370cd;--seq-550:#519ced;--seq-700:#9dc8f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:23px;margin:0 0 4px;letter-spacing:-0.01em}
+  .sub{color:var(--ink2);font-size:13px;margin:0}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .badge{font-size:11.5px;color:var(--ink2);border:1px solid var(--border);
+    border-radius:999px;padding:3px 10px;background:var(--surface);white-space:nowrap}
+  .badge b{color:var(--ink);font-weight:600}
+  button.theme{border:1px solid var(--border);background:var(--surface);color:var(--ink2);
+    border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12.5px;font-family:inherit}
+  button.theme:hover{color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 16px}
+  .tile .lab{color:var(--ink2);font-size:12px;margin-bottom:7px}
+  .tile .val{font-size:26px;font-weight:650;letter-spacing:-0.02em}
+  .tile .note{font-size:11.5px;color:var(--ink2);margin-top:4px}
+  .tile .val.good{color:var(--good-ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 2px}
+  .card .cap{color:var(--ink2);font-size:12px;margin:0 0 14px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-bottom:8px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .dash{width:16px;height:0;border-top:2px dashed var(--ink2);display:inline-block}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .axis-txt{fill:var(--ink2);font-size:11px}
+  .axis-txt.tab{font-variant-numeric:tabular-nums}
+  .gridline{stroke:var(--grid);stroke-width:1}
+  .baseline{stroke:var(--axis);stroke-width:1}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+  th{color:var(--ink2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600;font-size:11.5px}
+  .lr-good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good-ink)}
+  .lr-ok{background:color-mix(in srgb,var(--warning) 20%,transparent);color:var(--ink)}
+  .lr-bad{background:color-mix(in srgb,var(--serious) 24%,transparent);color:var(--ink)}
+  .lr-crit{background:color-mix(in srgb,var(--critical) 20%,transparent);color:var(--critical)}
+  .dq{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+  .dq:last-child{border-bottom:none}
+  .dq .ic{width:18px;height:18px;flex:0 0 18px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+  .dq .nm{font-weight:600}
+  .dq .meta{color:var(--ink2);margin-left:auto;white-space:nowrap}
+  #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);
+    padding:7px 10px;border-radius:7px;font-size:12px;opacity:0;transition:opacity .08s;z-index:9;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:230px}
+  #tip .t-h{font-weight:650;margin-bottom:2px}
+  #tip .t-r{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note{color:var(--ink2);font-size:12px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Travel Insurance &mdash; Performance &amp; Loss Dashboard</h1>
+      <p class="sub">Policies sold, claims experience and loss ratio across a synthetic travel-insurance book.</p>
+      <div class="badges" id="badges"></div>
+    </div>
+    <button class="theme" id="themeBtn">&#9681; Theme</button>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="card">
+    <h2>Gross written premium by month</h2>
+    <p class="cap">Monthly sales, Jan 2023 &ndash; Dec 2025. Summer and December peaks reflect travel seasonality.</p>
+    <div id="chart-gwp"></div>
+  </div>
+
+  <div class="card">
+    <h2>Monthly loss ratio</h2>
+    <p class="cap">Claims paid &divide; gross written premium each month, against a 70% underwriting target.</p>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--s1)"></span>Loss ratio</span>
+      <span><span class="dash"></span>70% target</span>
+    </div>
+    <div id="chart-lr"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Loss ratio by destination risk tier</h2>
+      <p class="cap">Higher-risk destinations erode margin &mdash; a repricing signal.</p>
+      <div id="chart-risk"></div>
+    </div>
+    <div class="card">
+      <h2>Claims paid by type</h2>
+      <p class="cap">Medical and repatriation drive the majority of paid claims.</p>
+      <div id="chart-claims"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Product profitability</h2>
+    <p class="cap">Loss ratio by plan. Values above 100% mean claims exceed premium &mdash; the product is underpriced.</p>
+    <div style="overflow-x:auto"><table id="tbl-product"></table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Top destinations by premium</h2>
+      <div style="overflow-x:auto"><table id="tbl-dest"></table></div>
+    </div>
+    <div class="card">
+      <h2>Distribution channel mix</h2>
+      <p class="cap">Share of gross written premium by channel.</p>
+      <div id="chart-channel"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Data-quality control report</h2>
+    <p class="cap">Output of <code>audit.usp_validate_data()</code> on the most recent load. WARN/ERROR rows were quarantined by the transform step.</p>
+    <div id="dq"></div>
+  </div>
+
+  <p class="note" style="margin-top:22px">
+    Figures are rendered live from the PostgreSQL reporting views (<code>report.*</code>) via exported aggregates.
+    Synthetic data &mdash; no real policyholders. &copy; portfolio project.
+  </p>
+</div>
+
+<div id="tip"></div>
+
+<script id="data" type="application/json">{"generated_at" : "2026-12-19", "kpi" : {"policies":59483,"active_policies":1015,"cancelled_policies":2503,"gross_written_premium":8036576.34,"net_written_premium":7379124.03,"avg_premium":135.11,"claims":6425,"claims_paid":4496107.57,"claim_frequency_pct":10.80,"loss_ratio_pct":55.95}, "sales_monthly" : [{"month_year":"2023-01","policies_sold":862,"gross_premium":116995.90,"net_premium":107572.73}, {"month_year":"2023-02","policies_sold":810,"gross_premium":110872.98,"net_premium":102224.23}, {"month_year":"2023-03","policies_sold":1179,"gross_premium":158679.38,"net_premium":145705.98}, {"month_year":"2023-04","policies_sold":1306,"gross_premium":182232.95,"net_premium":167547.20}, {"month_year":"2023-05","policies_sold":1611,"gross_premium":220689.32,"net_premium":202647.13}, {"month_year":"2023-06","policies_sold":1828,"gross_premium":243006.21,"net_premium":223444.97}, {"month_year":"2023-07","policies_sold":1921,"gross_premium":263439.43,"net_premium":241343.16}, {"month_year":"2023-08","policies_sold":1814,"gross_premium":246421.40,"net_premium":226598.04}, {"month_year":"2023-09","policies_sold":1403,"gross_premium":183056.91,"net_premium":168185.65}, {"month_year":"2023-10","policies_sold":1285,"gross_premium":174367.93,"net_premium":159600.42}, {"month_year":"2023-11","policies_sold":1148,"gross_premium":147926.93,"net_premium":135728.46}, {"month_year":"2023-12","policies_sold":1653,"gross_premium":219878.71,"net_premium":201982.01}, {"month_year":"2024-01","policies_sold":1069,"gross_premium":145518.93,"net_premium":133626.34}, {"month_year":"2024-02","policies_sold":916,"gross_premium":126856.94,"net_premium":115758.45}, {"month_year":"2024-03","policies_sold":1418,"gross_premium":195148.59,"net_premium":179018.05}, {"month_year":"2024-04","policies_sold":1599,"gross_premium":221577.64,"net_premium":203834.86}, {"month_year":"2024-05","policies_sold":1872,"gross_premium":255108.56,"net_premium":233998.02}, {"month_year":"2024-06","policies_sold":2163,"gross_premium":287230.96,"net_premium":263634.89}, {"month_year":"2024-07","policies_sold":2333,"gross_premium":312805.78,"net_premium":287299.82}, {"month_year":"2024-08","policies_sold":2289,"gross_premium":298925.79,"net_premium":274670.06}, {"month_year":"2024-09","policies_sold":1561,"gross_premium":212550.61,"net_premium":195225.02}, {"month_year":"2024-10","policies_sold":1630,"gross_premium":225179.41,"net_premium":206585.01}, {"month_year":"2024-11","policies_sold":1362,"gross_premium":190232.58,"net_premium":174378.74}, {"month_year":"2024-12","policies_sold":2080,"gross_premium":278155.11,"net_premium":255079.57}, {"month_year":"2025-01","policies_sold":1201,"gross_premium":168040.47,"net_premium":153837.02}, {"month_year":"2025-02","policies_sold":1144,"gross_premium":151531.53,"net_premium":139167.48}, {"month_year":"2025-03","policies_sold":1591,"gross_premium":211732.08,"net_premium":194229.18}, {"month_year":"2025-04","policies_sold":1807,"gross_premium":252703.84,"net_premium":232141.28}, {"month_year":"2025-05","policies_sold":2175,"gross_premium":291368.09,"net_premium":267266.61}, {"month_year":"2025-06","policies_sold":2291,"gross_premium":310141.07,"net_premium":284936.66}, {"month_year":"2025-07","policies_sold":2422,"gross_premium":323850.68,"net_premium":297921.89}, {"month_year":"2025-08","policies_sold":2334,"gross_premium":311687.30,"net_premium":286275.71}, {"month_year":"2025-09","policies_sold":1839,"gross_premium":241743.79,"net_premium":222407.77}, {"month_year":"2025-10","policies_sold":1849,"gross_premium":255155.36,"net_premium":234366.10}, {"month_year":"2025-11","policies_sold":1561,"gross_premium":212134.15,"net_premium":194820.45}, {"month_year":"2025-12","policies_sold":2157,"gross_premium":289629.03,"net_premium":266065.07}], "loss_ratio_monthly" : [{"month_year":"2023-01","gross_written_premium":116995.90,"claims_paid":9746.15,"claim_count":14,"loss_ratio_pct":8.33}, {"month_year":"2023-02","gross_written_premium":110872.98,"claims_paid":20867.23,"claim_count":31,"loss_ratio_pct":18.82}, {"month_year":"2023-03","gross_written_premium":158679.38,"claims_paid":74806.01,"claim_count":71,"loss_ratio_pct":47.14}, {"month_year":"2023-04","gross_written_premium":182232.95,"claims_paid":40405.20,"claim_count":73,"loss_ratio_pct":22.17}, {"month_year":"2023-05","gross_written_premium":220689.32,"claims_paid":63820.44,"claim_count":91,"loss_ratio_pct":28.92}, {"month_year":"2023-06","gross_written_premium":243006.21,"claims_paid":67171.63,"claim_count":102,"loss_ratio_pct":27.64}, {"month_year":"2023-07","gross_written_premium":263439.43,"claims_paid":99102.80,"claim_count":140,"loss_ratio_pct":37.62}, {"month_year":"2023-08","gross_written_premium":246421.40,"claims_paid":107397.32,"claim_count":158,"loss_ratio_pct":43.58}, {"month_year":"2023-09","gross_written_premium":183056.91,"claims_paid":84819.10,"claim_count":145,"loss_ratio_pct":46.33}, {"month_year":"2023-10","gross_written_premium":174367.93,"claims_paid":102123.34,"claim_count":163,"loss_ratio_pct":58.57}, {"month_year":"2023-11","gross_written_premium":147926.93,"claims_paid":119891.99,"claim_count":123,"loss_ratio_pct":81.05}, {"month_year":"2023-12","gross_written_premium":219878.71,"claims_paid":124728.60,"claim_count":124,"loss_ratio_pct":56.73}, {"month_year":"2024-01","gross_written_premium":145518.93,"claims_paid":94459.41,"claim_count":167,"loss_ratio_pct":64.91}, {"month_year":"2024-02","gross_written_premium":126856.94,"claims_paid":112684.96,"claim_count":129,"loss_ratio_pct":88.83}, {"month_year":"2024-03","gross_written_premium":195148.59,"claims_paid":118476.65,"claim_count":139,"loss_ratio_pct":60.71}, {"month_year":"2024-04","gross_written_premium":221577.64,"claims_paid":72295.70,"claim_count":136,"loss_ratio_pct":32.63}, {"month_year":"2024-05","gross_written_premium":255108.56,"claims_paid":96773.53,"claim_count":155,"loss_ratio_pct":37.93}, {"month_year":"2024-06","gross_written_premium":287230.96,"claims_paid":138653.34,"claim_count":202,"loss_ratio_pct":48.27}, {"month_year":"2024-07","gross_written_premium":312805.78,"claims_paid":132341.05,"claim_count":193,"loss_ratio_pct":42.31}, {"month_year":"2024-08","gross_written_premium":298925.79,"claims_paid":131406.82,"claim_count":187,"loss_ratio_pct":43.96}, {"month_year":"2024-09","gross_written_premium":212550.61,"claims_paid":161309.93,"claim_count":216,"loss_ratio_pct":75.89}, {"month_year":"2024-10","gross_written_premium":225179.41,"claims_paid":164760.70,"claim_count":198,"loss_ratio_pct":73.17}, {"month_year":"2024-11","gross_written_premium":190232.58,"claims_paid":86987.72,"claim_count":145,"loss_ratio_pct":45.73}, {"month_year":"2024-12","gross_written_premium":278155.11,"claims_paid":129093.07,"claim_count":198,"loss_ratio_pct":46.41}, {"month_year":"2025-01","gross_written_premium":168040.47,"claims_paid":109094.96,"claim_count":196,"loss_ratio_pct":64.92}, {"month_year":"2025-02","gross_written_premium":151531.53,"claims_paid":105473.61,"claim_count":159,"loss_ratio_pct":69.61}, {"month_year":"2025-03","gross_written_premium":211732.08,"claims_paid":125642.51,"claim_count":174,"loss_ratio_pct":59.34}, {"month_year":"2025-04","gross_written_premium":252703.84,"claims_paid":120066.24,"claim_count":164,"loss_ratio_pct":47.51}, {"month_year":"2025-05","gross_written_premium":291368.09,"claims_paid":114259.48,"claim_count":203,"loss_ratio_pct":39.21}, {"month_year":"2025-06","gross_written_premium":310141.07,"claims_paid":148384.85,"claim_count":195,"loss_ratio_pct":47.84}, {"month_year":"2025-07","gross_written_premium":323850.68,"claims_paid":139489.23,"claim_count":229,"loss_ratio_pct":43.07}, {"month_year":"2025-08","gross_written_premium":311687.30,"claims_paid":172984.62,"claim_count":239,"loss_ratio_pct":55.50}, {"month_year":"2025-09","gross_written_premium":241743.79,"claims_paid":135934.66,"claim_count":223,"loss_ratio_pct":56.23}, {"month_year":"2025-10","gross_written_premium":255155.36,"claims_paid":156237.08,"claim_count":241,"loss_ratio_pct":61.23}, {"month_year":"2025-11","gross_written_premium":212134.15,"claims_paid":154907.76,"claim_count":189,"loss_ratio_pct":73.02}, {"month_year":"2025-12","gross_written_premium":289629.03,"claims_paid":185328.61,"claim_count":216,"loss_ratio_pct":63.99}], "claims_by_type" : [{"claim_type":"Medical","claim_count":2925,"incurred":2808841.59,"paid":2046440.16,"avg_paid":699.64,"avg_settlement_days":7.0,"declined":196}, {"claim_type":"Repatriation","claim_count":523,"incurred":2664457.31,"paid":1769346.08,"avg_paid":3383.07,"avg_settlement_days":7.1,"declined":44}, {"claim_type":"Trip Cancellation","claim_count":1233,"incurred":630110.25,"paid":456892.03,"avg_paid":370.55,"avg_settlement_days":6.8,"declined":102}, {"claim_type":"Baggage","claim_count":976,"incurred":214096.76,"paid":159153.55,"avg_paid":163.07,"avg_settlement_days":6.9,"declined":82}, {"claim_type":"Travel Delay","claim_count":768,"incurred":89162.12,"paid":64275.75,"avg_paid":83.69,"avg_settlement_days":6.9,"declined":58}], "by_product" : [{"plan_name":"Annual Multi-Trip Gold","trip_type":"Annual Multi-Trip","coverage_tier":"Gold","policies_sold":8268,"gross_premium":2070556.54,"claims_paid":571995.01,"loss_ratio_pct":27.63}, {"plan_name":"Annual Multi-Trip Platinum","trip_type":"Annual Multi-Trip","coverage_tier":"Platinum","policies_sold":4790,"gross_premium":1841668.86,"claims_paid":372324.50,"loss_ratio_pct":20.22}, {"plan_name":"Annual Multi-Trip Silver","trip_type":"Annual Multi-Trip","coverage_tier":"Silver","policies_sold":9531,"gross_premium":1508404.68,"claims_paid":704696.58,"loss_ratio_pct":46.72}, {"plan_name":"Single Trip Gold","trip_type":"Single Trip","coverage_tier":"Gold","policies_sold":7116,"gross_premium":678390.25,"claims_paid":617303.76,"loss_ratio_pct":91.00}, {"plan_name":"Single Trip Silver","trip_type":"Single Trip","coverage_tier":"Silver","policies_sold":10684,"gross_premium":589729.45,"claims_paid":735559.82,"loss_ratio_pct":124.73}, {"plan_name":"Backpacker Gold","trip_type":"Backpacker","coverage_tier":"Gold","policies_sold":2391,"gross_premium":541384.67,"claims_paid":192376.44,"loss_ratio_pct":35.53}, {"plan_name":"Single Trip Basic","trip_type":"Single Trip","coverage_tier":"Basic","policies_sold":13111,"gross_premium":408160.84,"claims_paid":1008813.41,"loss_ratio_pct":247.16}, {"plan_name":"Backpacker Basic","trip_type":"Backpacker","coverage_tier":"Basic","policies_sold":3592,"gross_premium":398281.05,"claims_paid":293038.05,"loss_ratio_pct":73.58}], "by_destination" : [{"country_name":"United States","region":"North America","risk_tier":"Medium","policies_sold":7246,"gross_premium":1062048.82,"claims":823,"claims_paid":516292.94,"loss_ratio_pct":48.61}, {"country_name":"Spain","region":"Europe","risk_tier":"Low","policies_sold":7141,"gross_premium":750844.63,"claims":470,"claims_paid":308019.21,"loss_ratio_pct":41.02}, {"country_name":"Thailand","region":"Asia","risk_tier":"Medium","policies_sold":4809,"gross_premium":698619.06,"claims":564,"claims_paid":359932.31,"loss_ratio_pct":51.52}, {"country_name":"France","region":"Europe","risk_tier":"Low","policies_sold":5925,"gross_premium":625868.20,"claims":387,"claims_paid":308400.40,"loss_ratio_pct":49.28}, {"country_name":"Italy","region":"Europe","risk_tier":"Low","policies_sold":5270,"gross_premium":551671.57,"claims":376,"claims_paid":297959.44,"loss_ratio_pct":54.01}, {"country_name":"Canada","region":"North America","risk_tier":"Medium","policies_sold":3589,"gross_premium":530572.30,"claims":447,"claims_paid":306200.71,"loss_ratio_pct":57.71}, {"country_name":"Japan","region":"Asia","risk_tier":"Medium","policies_sold":3478,"gross_premium":508480.97,"claims":445,"claims_paid":366843.92,"loss_ratio_pct":72.15}, {"country_name":"UAE","region":"Middle East","risk_tier":"Medium","policies_sold":2915,"gross_premium":425136.58,"claims":322,"claims_paid":193100.34,"loss_ratio_pct":45.42}, {"country_name":"Mexico","region":"Latin America","risk_tier":"Medium","policies_sold":2931,"gross_premium":421495.35,"claims":364,"claims_paid":282117.65,"loss_ratio_pct":66.93}, {"country_name":"Greece","region":"Europe","risk_tier":"Low","policies_sold":4071,"gross_premium":413319.39,"claims":262,"claims_paid":160938.60,"loss_ratio_pct":38.94}, {"country_name":"South Africa","region":"Africa","risk_tier":"High","policies_sold":1823,"gross_premium":400237.75,"claims":434,"claims_paid":350181.30,"loss_ratio_pct":87.49}, {"country_name":"Nepal","region":"Asia","risk_tier":"High","policies_sold":1857,"gross_premium":397481.43,"claims":425,"claims_paid":273322.26,"loss_ratio_pct":68.76}, {"country_name":"Portugal","region":"Europe","risk_tier":"Low","policies_sold":3600,"gross_premium":376787.33,"claims":251,"claims_paid":185668.11,"loss_ratio_pct":49.28}, {"country_name":"Indonesia","region":"Asia","risk_tier":"Medium","policies_sold":2439,"gross_premium":351844.11,"claims":317,"claims_paid":219822.68,"loss_ratio_pct":62.48}, {"country_name":"Kenya","region":"Africa","risk_tier":"High","policies_sold":1203,"gross_premium":268881.46,"claims":278,"claims_paid":170163.84,"loss_ratio_pct":63.29}, {"country_name":"Peru","region":"Latin America","risk_tier":"High","policies_sold":1186,"gross_premium":253287.39,"claims":260,"claims_paid":197143.86,"loss_ratio_pct":77.83}], "by_channel" : [{"channel_name":"Website","policies_sold":24981,"gross_premium":3395358.05,"commission":169773.40,"avg_premium":135.92}, {"channel_name":"Mobile App","policies_sold":13203,"gross_premium":1787612.83,"commission":89383.55,"avg_premium":135.39}, {"channel_name":"Broker","policies_sold":9423,"gross_premium":1255711.65,"commission":226029.09,"avg_premium":133.26}, {"channel_name":"Call Centre","policies_sold":7159,"gross_premium":962793.84,"commission":77023.42,"avg_premium":134.49}, {"channel_name":"Travel Partner","policies_sold":4717,"gross_premium":635099.97,"commission":95266.22,"avg_premium":134.64}], "risk_tier" : [{"risk_tier":"Low","policies":26007,"gwp":2718491,"paid":1260986,"loss_ratio_pct":46.4}, {"risk_tier":"Medium","policies":27407,"gwp":3998197,"paid":2244311,"loss_ratio_pct":56.1}, {"risk_tier":"High","policies":6069,"gwp":1319888,"paid":990811,"loss_ratio_pct":75.1}], "data_quality" : [{"check_name":"premium_not_null","table_name":"staging.policies_raw","severity":"WARN","failed_rows":230,"passed":false,"detail":"Raw rows with NULL gross_premium (dropped by transform)"}, {"check_name":"premium_numeric","table_name":"staging.policies_raw","severity":"WARN","failed_rows":163,"passed":false,"detail":"Raw premiums that are not numeric (e.g. N/A)"}, {"check_name":"premium_positive","table_name":"staging.policies_raw","severity":"ERROR","failed_rows":124,"passed":false,"detail":"Raw premiums <= 0"}, {"check_name":"policy_number_unique","table_name":"staging.policies_raw","severity":"ERROR","failed_rows":15,"passed":false,"detail":"Duplicate policy_number values in source (de-duplicated by transform)"}, {"check_name":"destination_known","table_name":"staging.policies_raw","severity":"WARN","failed_rows":0,"passed":true,"detail":"destination_cc not found in dim_destination"}, {"check_name":"claim_within_coverage","table_name":"core.fact_claim","severity":"WARN","failed_rows":0,"passed":true,"detail":"claim_date before policy start_date"}, {"check_name":"policy_load_reconciliation","table_name":"core.fact_policy","severity":"INFO","failed_rows":532,"passed":true,"detail":"60015 raw -> 59483 loaded"}, {"check_name":"claim_policy_fk","table_name":"core.fact_claim","severity":"INFO","failed_rows":0,"passed":true,"detail":"Claims without a parent policy"}, {"check_name":"paid_le_incurred","table_name":"core.fact_claim","severity":"ERROR","failed_rows":0,"passed":true,"detail":"paid_amount > claim_amount"}, {"check_name":"settlement_non_negative","table_name":"core.fact_claim","severity":"ERROR","failed_rows":0,"passed":true,"detail":"reported_date earlier than claim_date"}, {"check_name":"coverage_period_valid","table_name":"staging.policies_raw","severity":"ERROR","failed_rows":0,"passed":true,"detail":"end_date <= start_date"}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const tip = document.getElementById('tip');
+const fmtGBP = n => '\u00A3' + Math.round(n).toLocaleString('en-GB');
+const fmtK   = n => n>=1e6 ? '\u00A3'+(n/1e6).toFixed(1)+'M' : '\u00A3'+Math.round(n/1e3)+'k';
+const fmtN   = n => Number(n).toLocaleString('en-GB');
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},parent){const e=document.createElementNS(SVGNS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]); if(parent)parent.appendChild(e); return e;}
+function showTip(html,ev){tip.innerHTML=html;tip.style.opacity=1;moveTip(ev);}
+function moveTip(ev){const pad=14;let x=ev.clientX+pad,y=ev.clientY+pad;
+  const r=tip.getBoundingClientRect();
+  if(x+r.width>innerWidth)x=ev.clientX-r.width-pad;
+  if(y+r.height>innerHeight)y=ev.clientY-r.height-pad;
+  tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.opacity=0;}
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function lrClass(v){return v==null?'':v<50?'lr-good':v<75?'lr-ok':v<100?'lr-bad':'lr-crit';}
+function lrStatusVar(v){return v<50?'--good':v<75?'--warning':v<100?'--serious':'--critical';}
+
+/* ---------- badges + KPI tiles ---------- */
+function renderHead(){
+  const k=DATA.kpi;
+  document.getElementById('badges').innerHTML=
+    `<span class="badge">Rows: <b>${fmtN(k.policies)}</b> policies &middot; <b>${fmtN(k.claims)}</b> claims</span>`+
+    `<span class="badge">Source: <b>PostgreSQL</b> star schema</span>`+
+    `<span class="badge">Loaded: <b>${DATA.generated_at}</b></span>`;
+  const tiles=[
+    {lab:'Gross written premium',val:fmtK(k.gross_written_premium),note:'Net '+fmtK(k.net_written_premium)},
+    {lab:'Policies sold',val:fmtN(k.policies),note:fmtN(k.active_policies)+' active'},
+    {lab:'Avg premium',val:fmtGBP(k.avg_premium),note:'per policy'},
+    {lab:'Claims paid',val:fmtK(k.claims_paid),note:fmtN(k.claims)+' claims'},
+    {lab:'Claim frequency',val:k.claim_frequency_pct+'%',note:'of policies'},
+    {lab:'Loss ratio',val:k.loss_ratio_pct+'%',note:'target 70%',good:k.loss_ratio_pct<70},
+  ];
+  document.getElementById('kpis').innerHTML=tiles.map(t=>
+    `<div class="tile"><div class="lab">${t.lab}</div>`+
+    `<div class="val ${t.good?'good':''}">${t.val}</div>`+
+    `<div class="note">${t.note}</div></div>`).join('');
+}
+
+/* ---------- column chart: GWP by month ---------- */
+function chartGWP(){
+  const d=DATA.sales_monthly, host=document.getElementById('chart-gwp');
+  const W=1100,H=300,m={t:12,r:12,b:46,l:56};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const max=Math.max(...d.map(x=>x.gross_premium))*1.08;
+  const bw=iw/d.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  for(let i=0;i<=4;i++){const v=max*i/4,y=m.t+ih-ih*i/4;
+    el('line',{class:'gridline',x1:m.l,y1:y,x2:m.l+iw,y2:y},svg);
+    const tx=el('text',{class:'axis-txt tab',x:m.l-8,y:y+4,'text-anchor':'end'},svg);tx.textContent=fmtK(v);}
+  el('line',{class:'baseline',x1:m.l,y1:m.t+ih,x2:m.l+iw,y2:m.t+ih},svg);
+  d.forEach((x,i)=>{
+    const h=ih*x.gross_premium/max, bx=m.l+i*bw+bw*0.16, by=m.t+ih-h, w=bw*0.68;
+    const r=el('rect',{x:bx,y:by,width:w,height:h,rx:3,fill:'var(--s1)'},svg);
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',e=>{r.setAttribute('fill','var(--seq-550)');
+      showTip(`<div class="t-h">${x.month_year}</div>`+
+        `<div class="t-r">GWP ${fmtGBP(x.gross_premium)}</div>`+
+        `<div class="t-r">${fmtN(x.policies_sold)} policies</div>`,e);});
+    r.addEventListener('mousemove',moveTip);
+    r.addEventListener('mouseleave',()=>{r.setAttribute('fill','var(--s1)');hideTip();});
+    if(x.month_year.endsWith('-01')||x.month_year.endsWith('-07')){
+      const tx=el('text',{class:'axis-txt',x:bx+w/2,y:m.t+ih+16,'text-anchor':'middle'},svg);
+      tx.textContent=x.month_year;}
+  });
+  host.innerHTML='';host.appendChild(svg);
+}
+
+/* ---------- line chart: loss ratio ---------- */
+function chartLR(){
+  const d=DATA.loss_ratio_monthly, host=document.getElementById('chart-lr');
+  const W=1100,H=300,m={t:14,r:40,b:46,l:46};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const max=Math.max(100,...d.map(x=>x.loss_ratio_pct))*1.05;
+  const X=i=>m.l+iw*i/(d.length-1), Y=v=>m.t+ih-ih*v/max;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  for(let i=0;i<=5;i++){const v=max*i/5,y=Y(v);
+    el('line',{class:'gridline',x1:m.l,y1:y,x2:m.l+iw,y2:y},svg);
+    const tx=el('text',{class:'axis-txt tab',x:m.l-8,y:y+4,'text-anchor':'end'},svg);tx.textContent=Math.round(v)+'%';}
+  // target line 70%
+  const ty=Y(70);
+  el('line',{x1:m.l,y1:ty,x2:m.l+iw,y2:ty,stroke:'var(--ink2)','stroke-width':2,'stroke-dasharray':'6 5'},svg);
+  const tl=el('text',{class:'axis-txt',x:m.l+iw+4,y:ty+4},svg);tl.textContent='70%';
+  // area + line
+  let dLine='',dArea='';
+  d.forEach((x,i)=>{const px=X(i),py=Y(x.loss_ratio_pct);
+    dLine+=(i?'L':'M')+px+' '+py+' '; dArea+=(i?'L':'M')+px+' '+py+' ';});
+  dArea+=`L ${X(d.length-1)} ${m.t+ih} L ${X(0)} ${m.t+ih} Z`;
+  const grad=el('linearGradient',{id:'lrg',x1:0,y1:0,x2:0,y2:1},svg);
+  el('stop',{offset:'0%','stop-color':'var(--s1)','stop-opacity':0.22},grad);
+  el('stop',{offset:'100%','stop-color':'var(--s1)','stop-opacity':0},grad);
+  el('path',{d:dArea,fill:'url(#lrg)'},svg);
+  el('path',{d:dLine,fill:'none',stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round'},svg);
+  el('line',{class:'baseline',x1:m.l,y1:m.t+ih,x2:m.l+iw,y2:m.t+ih},svg);
+  // x labels + hover dots
+  d.forEach((x,i)=>{
+    if(x.month_year.endsWith('-01')||x.month_year.endsWith('-07')){
+      const tx=el('text',{class:'axis-txt',x:X(i),y:m.t+ih+16,'text-anchor':'middle'},svg);
+      tx.textContent=x.month_year;}
+    const c=el('circle',{cx:X(i),cy:Y(x.loss_ratio_pct),r:9,fill:'transparent'},svg);
+    c.style.cursor='pointer';
+    const dot=el('circle',{cx:X(i),cy:Y(x.loss_ratio_pct),r:3,fill:'var(--s1)',opacity:0},svg);
+    c.addEventListener('mouseenter',e=>{dot.setAttribute('opacity',1);
+      showTip(`<div class="t-h">${x.month_year}</div>`+
+        `<div class="t-r">Loss ratio ${x.loss_ratio_pct}%</div>`+
+        `<div class="t-r">Paid ${fmtGBP(x.claims_paid)} &middot; ${x.claim_count} claims</div>`,e);});
+    c.addEventListener('mousemove',moveTip);
+    c.addEventListener('mouseleave',()=>{dot.setAttribute('opacity',0);hideTip();});
+  });
+  host.innerHTML='';host.appendChild(svg);
+}
+
+/* ---------- horizontal status bars: risk tier ---------- */
+function chartRisk(){
+  const d=DATA.risk_tier, host=document.getElementById('chart-risk');
+  const W=520,rowH=58,m={t:6,r:60,b:6,l:92};
+  const H=m.t+m.b+d.length*rowH, iw=W-m.l-m.r;
+  const max=Math.max(...d.map(x=>x.loss_ratio_pct))*1.12;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  d.forEach((x,i)=>{
+    const y=m.t+i*rowH+10, bh=24, w=iw*x.loss_ratio_pct/max;
+    const col='var('+lrStatusVar(x.loss_ratio_pct)+')';
+    const lab=el('text',{class:'axis-txt',x:m.l-10,y:y+bh/2+4,'text-anchor':'end'},svg);
+    lab.style.fill='var(--ink)';lab.style.fontSize='13px';lab.textContent=x.risk_tier+' risk';
+    el('rect',{x:m.l,y,width:iw,height:bh,rx:5,fill:'var(--grid)'},svg);
+    const r=el('rect',{x:m.l,y,width:w,height:bh,rx:5,fill:col},svg);
+    const vt=el('text',{x:m.l+w+8,y:y+bh/2+4},svg);
+    vt.style.fill='var(--ink)';vt.style.fontSize='13px';vt.style.fontWeight=650;
+    vt.style.fontVariantNumeric='tabular-nums';vt.textContent=x.loss_ratio_pct+'%';
+    const sub=el('text',{class:'axis-txt tab',x:m.l,y:y+bh+15},svg);
+    sub.textContent=`${fmtN(x.policies)} policies \u00B7 GWP ${fmtK(x.gwp)} \u00B7 paid ${fmtK(x.paid)}`;
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',e=>showTip(`<div class="t-h">${x.risk_tier} risk</div>`+
+      `<div class="t-r">Loss ratio ${x.loss_ratio_pct}%</div>`+
+      `<div class="t-r">GWP ${fmtGBP(x.gwp)} &middot; paid ${fmtGBP(x.paid)}</div>`,e));
+    r.addEventListener('mousemove',moveTip); r.addEventListener('mouseleave',hideTip);
+  });
+  host.innerHTML='';host.appendChild(svg);
+}
+
+/* ---------- horizontal bars: claims paid by type ---------- */
+function chartClaims(){
+  const d=[...DATA.claims_by_type].sort((a,b)=>b.paid-a.paid), host=document.getElementById('chart-claims');
+  const W=520,rowH=46,m={t:6,r:74,b:6,l:124};
+  const H=m.t+m.b+d.length*rowH, iw=W-m.l-m.r;
+  const max=Math.max(...d.map(x=>x.paid))*1.04;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  d.forEach((x,i)=>{
+    const y=m.t+i*rowH+8, bh=22, w=Math.max(iw*x.paid/max,1);
+    const lab=el('text',{class:'axis-txt',x:m.l-10,y:y+bh/2+4,'text-anchor':'end'},svg);
+    lab.style.fill='var(--ink)';lab.style.fontSize='12.5px';lab.textContent=x.claim_type;
+    const r=el('rect',{x:m.l,y,width:w,height:bh,rx:4,fill:'var(--s1)'},svg);
+    const vt=el('text',{x:m.l+w+8,y:y+bh/2+4},svg);
+    vt.style.fill='var(--ink2)';vt.style.fontSize='12px';vt.style.fontVariantNumeric='tabular-nums';
+    vt.textContent=fmtK(x.paid);
+    const sub=el('text',{class:'axis-txt tab',x:m.l,y:y+bh+13},svg);
+    sub.textContent=`${fmtN(x.claim_count)} claims \u00B7 avg ${fmtGBP(x.avg_paid)}`;
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',e=>{r.setAttribute('fill','var(--seq-550)');
+      showTip(`<div class="t-h">${x.claim_type}</div>`+
+        `<div class="t-r">Paid ${fmtGBP(x.paid)}</div>`+
+        `<div class="t-r">Incurred ${fmtGBP(x.incurred)} &middot; ${fmtN(x.claim_count)} claims</div>`+
+        `<div class="t-r">Avg settle ${x.avg_settlement_days} days</div>`,e);});
+    r.addEventListener('mousemove',moveTip);
+    r.addEventListener('mouseleave',()=>{r.setAttribute('fill','var(--s1)');hideTip();});
+  });
+  host.innerHTML='';host.appendChild(svg);
+}
+
+/* ---------- product table ---------- */
+function tblProduct(){
+  const d=[...DATA.by_product].sort((a,b)=>b.gross_premium-a.gross_premium);
+  const t=document.getElementById('tbl-product');
+  t.innerHTML='<thead><tr><th>Plan</th><th>Trip type</th><th>Policies</th>'+
+    '<th>GWP</th><th>Claims paid</th><th>Loss ratio</th></tr></thead><tbody>'+
+    d.map(x=>`<tr><td>${x.plan_name}</td><td>${x.trip_type}</td>`+
+      `<td>${fmtN(x.policies_sold)}</td><td>${fmtGBP(x.gross_premium)}</td>`+
+      `<td>${fmtGBP(x.claims_paid)}</td>`+
+      `<td><span class="pill ${lrClass(x.loss_ratio_pct)}">${x.loss_ratio_pct}%</span></td></tr>`).join('')+
+    '</tbody>';
+}
+
+/* ---------- destination table ---------- */
+function tblDest(){
+  const d=[...DATA.by_destination].slice(0,8);
+  const t=document.getElementById('tbl-dest');
+  t.innerHTML='<thead><tr><th>Destination</th><th>Risk</th><th>Policies</th>'+
+    '<th>GWP</th><th>Loss ratio</th></tr></thead><tbody>'+
+    d.map(x=>`<tr><td>${x.country_name}</td><td>${x.risk_tier}</td>`+
+      `<td>${fmtN(x.policies_sold)}</td><td>${fmtGBP(x.gross_premium)}</td>`+
+      `<td><span class="pill ${lrClass(x.loss_ratio_pct)}">${x.loss_ratio_pct}%</span></td></tr>`).join('')+
+    '</tbody>';
+}
+
+/* ---------- channel bars ---------- */
+function chartChannel(){
+  const d=[...DATA.by_channel].sort((a,b)=>b.gross_premium-a.gross_premium), host=document.getElementById('chart-channel');
+  const total=d.reduce((s,x)=>s+x.gross_premium,0);
+  const W=520,rowH=44,m={t:6,r:60,b:6,l:108};
+  const H=m.t+m.b+d.length*rowH, iw=W-m.l-m.r;
+  const max=Math.max(...d.map(x=>x.gross_premium))*1.04;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+  d.forEach((x,i)=>{
+    const y=m.t+i*rowH+8, bh=22, w=iw*x.gross_premium/max;
+    const lab=el('text',{class:'axis-txt',x:m.l-10,y:y+bh/2+4,'text-anchor':'end'},svg);
+    lab.style.fill='var(--ink)';lab.style.fontSize='12.5px';lab.textContent=x.channel_name;
+    const r=el('rect',{x:m.l,y,width:w,height:bh,rx:4,fill:'var(--s1)'},svg);
+    const vt=el('text',{x:m.l+w+8,y:y+bh/2+4},svg);
+    vt.style.fill='var(--ink2)';vt.style.fontSize='12px';vt.style.fontVariantNumeric='tabular-nums';
+    vt.textContent=(100*x.gross_premium/total).toFixed(0)+'%';
+    const sub=el('text',{class:'axis-txt tab',x:m.l,y:y+bh+13},svg);
+    sub.textContent=`${fmtN(x.policies_sold)} policies \u00B7 ${fmtK(x.gross_premium)}`;
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',e=>{r.setAttribute('fill','var(--seq-550)');
+      showTip(`<div class="t-h">${x.channel_name}</div>`+
+        `<div class="t-r">GWP ${fmtGBP(x.gross_premium)}</div>`+
+        `<div class="t-r">Commission ${fmtGBP(x.commission)}</div>`,e);});
+    r.addEventListener('mousemove',moveTip);
+    r.addEventListener('mouseleave',()=>{r.setAttribute('fill','var(--s1)');hideTip();});
+  });
+  host.innerHTML='';host.appendChild(svg);
+}
+
+/* ---------- data quality ---------- */
+function renderDQ(){
+  const sev={ERROR:'--critical',WARN:'--warning',INFO:'--s1'};
+  const d=[...DATA.data_quality].sort((a,b)=>(a.passed-b.passed)||a.severity.localeCompare(b.severity));
+  document.getElementById('dq').innerHTML=d.map(x=>{
+    const col='var('+(x.passed?'--good':sev[x.severity])+')';
+    const ic=x.passed?'\u2713':(x.severity==='INFO'?'i':'!');
+    return `<div class="dq"><span class="ic" style="background:${col}">${ic}</span>`+
+      `<span class="nm">${x.check_name}</span>`+
+      `<span style="color:var(--ink2)">${x.detail}</span>`+
+      `<span class="meta">${x.passed?'pass':x.failed_rows+' rows \u00B7 '+x.severity}</span></div>`;
+  }).join('');
+}
+
+function renderAll(){renderHead();chartGWP();chartLR();chartRisk();chartClaims();
+  tblProduct();tblDest();chartChannel();renderDQ();}
+renderAll();
+
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const r=document.documentElement;
+  r.setAttribute('data-theme', r.getAttribute('data-theme')==='dark'?'light':'dark');
+  renderAll();  // recolor sequential ramp for the new surface
+});
+</script>
+</body>
+</html>

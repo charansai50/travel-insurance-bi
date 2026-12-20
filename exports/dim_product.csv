@@ -1,0 +1,9 @@
+product_key,plan_code,plan_name,trip_type,coverage_tier,base_premium
+1,STS-B,Single Trip Basic,Single Trip,Basic,18.00
+2,STS-S,Single Trip Silver,Single Trip,Silver,32.00
+3,STS-G,Single Trip Gold,Single Trip,Gold,55.00
+4,AMT-S,Annual Multi-Trip Silver,Annual Multi-Trip,Silver,119.00
+5,AMT-G,Annual Multi-Trip Gold,Annual Multi-Trip,Gold,189.00
+6,AMT-P,Annual Multi-Trip Platinum,Annual Multi-Trip,Platinum,289.00
+7,BPK-B,Backpacker Basic,Backpacker,Basic,64.00
+8,BPK-G,Backpacker Gold,Backpacker,Gold,132.00

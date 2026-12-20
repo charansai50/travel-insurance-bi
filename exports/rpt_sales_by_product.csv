@@ -1,0 +1,9 @@
+plan_code,plan_name,trip_type,coverage_tier,policies_sold,gross_premium,net_premium,claims,claims_paid,loss_ratio_pct
+AMT-G,Annual Multi-Trip Gold,Annual Multi-Trip,Gold,8268,2070556.54,1901942.98,847,571995.01,27.63
+AMT-P,Annual Multi-Trip Platinum,Annual Multi-Trip,Platinum,4790,1841668.86,1690651.80,503,372324.50,20.22
+AMT-S,Annual Multi-Trip Silver,Annual Multi-Trip,Silver,9531,1508404.68,1385131.69,1017,704696.58,46.72
+STS-G,Single Trip Gold,Single Trip,Gold,7116,678390.25,623000.42,794,617303.76,91.00
+STS-S,Single Trip Silver,Single Trip,Silver,10684,589729.45,540864.74,1145,735559.82,124.73
+BPK-G,Backpacker Gold,Backpacker,Gold,2391,541384.67,497360.98,255,192376.44,35.53
+STS-B,Single Trip Basic,Single Trip,Basic,13111,408160.84,374453.20,1471,1008813.41,247.16
+BPK-B,Backpacker Basic,Backpacker,Basic,3592,398281.05,365718.22,393,293038.05,73.58
